@@ -70,3 +70,35 @@ def test_cli_predict_rejects_bad_sequence(tmp_path):
     )
     assert result.returncode == 2
     assert "non-ACGT" in result.stderr
+
+
+def test_cli_predict_json_flag(tmp_path):
+    model_path = tmp_path / "model.joblib"
+    _train_tiny_model(model_path)
+    result = subprocess.run(
+        [sys.executable, "-m", "dna_promoter", "predict",
+         "--sequence", PROMOTER, "--model", str(model_path), "--json"],
+        capture_output=True, text=True, cwd=".",
+    )
+    assert result.returncode == 0, result.stderr
+    assert "\n" not in result.stdout.strip()
+    out = json.loads(result.stdout)
+    assert out["sequence"] == PROMOTER
+    assert out["label"] == "promoter"
+    assert out["promoter_probability"] > 0.5
+    assert out["length"] == 81
+
+
+def test_cli_predict_default_is_pretty_json(tmp_path):
+    model_path = tmp_path / "model.joblib"
+    _train_tiny_model(model_path)
+    result = subprocess.run(
+        [sys.executable, "-m", "dna_promoter", "predict",
+         "--sequence", PROMOTER, "--model", str(model_path)],
+        capture_output=True, text=True, cwd=".",
+    )
+    assert result.returncode == 0, result.stderr
+    assert "\n" in result.stdout.strip()
+    out = json.loads(result.stdout)
+    assert out["label"] == "promoter"
+    assert out["promoter_probability"] > 0.5
