@@ -8,6 +8,7 @@ Usage:
                                   [--data data/ipromoter2l.csv]
                                   [--external data/test_sigma70.parquet]
   python -m dna_promoter predict --sequence TTGACANNNNNNTATAAT... [--model ...]
+                                 [--json]
 """
 
 import argparse
@@ -94,13 +95,17 @@ def cmd_predict(args: argparse.Namespace) -> int:
     X = feat.featurize(seq, ks, windows, pssm).reshape(1, -1)
     proba = float(model.predict_proba(X)[0, 1])
     label = "promoter" if proba >= 0.5 else "non-promoter"
-    print(json.dumps({
+    result = {
         "sequence": seq,
         "length": len(seq),
         "promoter_probability": round(proba, 4),
         "label": label,
         "model": artifact["model_name"],
-    }, indent=2))
+    }
+    if getattr(args, "json", False):
+        print(json.dumps(result))
+    else:
+        print(json.dumps(result, indent=2))
     return 0
 
 
@@ -130,6 +135,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_pred = sub.add_parser("predict", help="Predict one DNA sequence.")
     p_pred.add_argument("--sequence", required=True)
     p_pred.add_argument("--model", default=str(DEFAULT_MODEL))
+    p_pred.add_argument("--json", action="store_true",
+                        help="Print a single-line JSON object instead of "
+                        "pretty-printed JSON.")
     p_pred.set_defaults(func=cmd_predict)
 
     return parser
