@@ -1,0 +1,86 @@
+# dna-promoter-classifier
+
+CPU-only machine-learning classifier that predicts whether an 81 bp *E. coli*
+DNA sequence is a **sigma70 promoter** or a **non-promoter**.
+
+Built by [Xylos Labs](https://github.com/Xylos-Labs) as an open-source,
+reproducible ML project: no GPU needed — the full training run takes
+~35 seconds on a 4-core CPU.
+
+## Results (held-out test set, n = 569)
+
+| Model | Accuracy | ROC-AUC | MCC | Sensitivity | Specificity |
+|---|---|---|---|---|---|
+| Logistic Regression | 0.879 | 0.929 | 0.668 | 0.729 | 0.928 |
+| Random Forest | 0.886 | 0.945 | 0.674 | 0.607 | 0.977 |
+| XGBoost | 0.914 | 0.949 | 0.760 | 0.757 | 0.965 |
+| **LightGBM (shipped)** | **0.907** | **0.957** | **0.741** | 0.750 | 0.958 |
+
+Full metrics, per-version ablations and the independent-set evaluation are in
+[RESULTS.md](RESULTS.md).
+
+## Quick start
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[boosting,dev]"
+
+# Train all models, select the best on the validation set, save it
+python -m dna_promoter train
+
+# Predict one sequence (81 bp, A/C/G/T only)
+python -m dna_promoter predict --sequence AATTGACCGCTATCCTGTAGTGATGTTGCCAGAGTTACGCGCGCGTAAAGTAAGGTAAATAACTGAGTGGTTATTTTAGGG
+# {"promoter_probability": 0.8603, "label": "promoter", "model": "lightgbm"}
+
+# Re-evaluate the saved model
+python -m dna_promoter evaluate
+python -m dna_promoter evaluate --external data/test_sigma70.parquet
+
+# Tests
+python -m pytest -q
+```
+
+## How it works
+
+**Data.** The iPromoter-2L benchmark (Liu et al., *Bioinformatics* 2018):
+1,694 experimentally validated *E. coli* sigma70 promoters and 2,860
+non-promoters, all 81 bp in the [-60, +20] frame around the transcription
+start site. 762 promoters that also appear in the independent
+`test_sigma70` set were removed before splitting, so that set stays a fair
+external check. Final pool: 932 promoters + 2,860 non-promoters, split
+stratified 70/15/15 (train/val/test, seed 42). See
+[DATA_SOURCES.md](DATA_SOURCES.md).
+
+**Features (5,190 total).**
+- Global k-mer frequencies, k = 3, 4, 6 (4,416 features). k = 6 captures the
+  canonical -35 (`TTGACA`) and -10 (`TATAAT`) hexamers.
+- Windowed 4-mer frequencies in three 27 bp windows (768 features) — the
+  positional signal that separates promoters from composition-matched
+  negatives.
+- A position-specific scoring matrix (PSSM, 5 features) fitted on training
+  promoters only: mean log-odds over the full sequence, in the -35 and -10
+  windows, best 6-mer window, and the TSS/downstream window.
+- GC content (1 feature).
+
+**Models.** Logistic Regression, Random Forest (300 trees), XGBoost and
+LightGBM (300 rounds each). Model selection uses the validation set only
+(best ROC-AUC); the test set is reported once, for every model.
+
+## Project layout
+
+```
+src/dna_promoter/   package: sequences, features, pssm, data, models, train, CLI
+tests/              pytest: features, validation, PSSM, smoke training, CLI
+scripts/            rebuild data/ipromoter2l.csv from the official supplement
+data/               ipromoter2l.csv, test_sigma70.parquet (see data/README.md)
+models/             best_model.joblib (LightGBM + PSSM), metrics.json
+RESULTS.md          real measured results, including ablations
+DATA_SOURCES.md     dataset provenance, URLs, licences
+```
+
+## Licence
+
+Code: MIT (see [LICENSE](LICENSE)). Data files carry their own licences —
+see [DATA_SOURCES.md](DATA_SOURCES.md) and [data/README.md](data/README.md).
+If you use this work, please cite Liu et al. 2018 (iPromoter-2L) and
+Ligeti et al. 2024 (ProkBERT / bacterial_promoters).
