@@ -1,0 +1,189 @@
+{
+  "dataset": {
+    "source": "iPromoter-2L benchmark (Liu et al., Bioinformatics 2018)",
+    "primary_n": 4554,
+    "primary_n_positive": 1694,
+    "decontamination_removed": 762,
+    "n_after_decontamination": 3792,
+    "n_positive_after_decontamination": 932,
+    "sequence_length_bp": 81,
+    "split": {
+      "train": 2654,
+      "val": 569,
+      "test": 569
+    },
+    "seed": 42
+  },
+  "features": {
+    "ks": [
+      3,
+      4,
+      6
+    ],
+    "windows": [
+      [
+        0,
+        27
+      ],
+      [
+        27,
+        54
+      ],
+      [
+        54,
+        81
+      ]
+    ],
+    "window_k": 4,
+    "pssm_features": 5,
+    "pssm_fit_on_n_train_promoters": 652,
+    "dim": 5190
+  },
+  "fit_seconds": {
+    "logreg": 1.68,
+    "random_forest": 7.28,
+    "xgboost": 12.56,
+    "lightgbm": 5.51
+  },
+  "total_seconds": 34.23,
+  "validation": {
+    "logreg": {
+      "accuracy": 0.8875219683655536,
+      "roc_auc": 0.9365467865467866,
+      "mcc": 0.6968364968364968,
+      "sensitivity": 0.7714285714285715,
+      "specificity": 0.9254079254079254,
+      "confusion_matrix": {
+        "tn": 397,
+        "fp": 32,
+        "fn": 32,
+        "tp": 108
+      },
+      "n": 569,
+      "n_positive": 140
+    },
+    "random_forest": {
+      "accuracy": 0.9086115992970123,
+      "roc_auc": 0.9541458541458541,
+      "mcc": 0.7432245849374061,
+      "sensitivity": 0.7,
+      "specificity": 0.9766899766899767,
+      "confusion_matrix": {
+        "tn": 419,
+        "fp": 10,
+        "fn": 42,
+        "tp": 98
+      },
+      "n": 569,
+      "n_positive": 140
+    },
+    "xgboost": {
+      "accuracy": 0.9191564147627417,
+      "roc_auc": 0.9653846153846154,
+      "mcc": 0.7810830585144902,
+      "sensitivity": 0.8285714285714286,
+      "specificity": 0.9487179487179487,
+      "confusion_matrix": {
+        "tn": 407,
+        "fp": 22,
+        "fn": 24,
+        "tp": 116
+      },
+      "n": 569,
+      "n_positive": 140
+    },
+    "lightgbm": {
+      "accuracy": 0.9261862917398945,
+      "roc_auc": 0.9681818181818183,
+      "mcc": 0.7992619880815508,
+      "sensitivity": 0.8357142857142857,
+      "specificity": 0.9557109557109557,
+      "confusion_matrix": {
+        "tn": 410,
+        "fp": 19,
+        "fn": 23,
+        "tp": 117
+      },
+      "n": 569,
+      "n_positive": 140
+    }
+  },
+  "test": {
+    "logreg": {
+      "accuracy": 0.8787346221441125,
+      "roc_auc": 0.9293040293040292,
+      "mcc": 0.6679329312532635,
+      "sensitivity": 0.7285714285714285,
+      "specificity": 0.9277389277389277,
+      "confusion_matrix": {
+        "tn": 398,
+        "fp": 31,
+        "fn": 38,
+        "tp": 102
+      },
+      "n": 569,
+      "n_positive": 140
+    },
+    "random_forest": {
+      "accuracy": 0.8857644991212654,
+      "roc_auc": 0.944821844821845,
+      "mcc": 0.6742643620264376,
+      "sensitivity": 0.6071428571428571,
+      "specificity": 0.9766899766899767,
+      "confusion_matrix": {
+        "tn": 419,
+        "fp": 10,
+        "fn": 55,
+        "tp": 85
+      },
+      "n": 569,
+      "n_positive": 140
+    },
+    "xgboost": {
+      "accuracy": 0.9138840070298769,
+      "roc_auc": 0.9494172494172495,
+      "mcc": 0.7601601854770514,
+      "sensitivity": 0.7571428571428571,
+      "specificity": 0.965034965034965,
+      "confusion_matrix": {
+        "tn": 414,
+        "fp": 15,
+        "fn": 34,
+        "tp": 106
+      },
+      "n": 569,
+      "n_positive": 140
+    },
+    "lightgbm": {
+      "accuracy": 0.9068541300527241,
+      "roc_auc": 0.9564602064602064,
+      "mcc": 0.740852367854142,
+      "sensitivity": 0.75,
+      "specificity": 0.958041958041958,
+      "confusion_matrix": {
+        "tn": 411,
+        "fp": 18,
+        "fn": 35,
+        "tp": 105
+      },
+      "n": 569,
+      "n_positive": 140
+    }
+  },
+  "best_model": "lightgbm",
+  "external_test_sigma70_best_model": {
+    "accuracy": 0.6512875536480687,
+    "roc_auc": 0.6809456018518518,
+    "mcc": 0.29443337854338153,
+    "sensitivity": 0.53125,
+    "specificity": 0.755,
+    "confusion_matrix": {
+      "tn": 755,
+      "fp": 245,
+      "fn": 405,
+      "tp": 459
+    },
+    "n": 1864,
+    "n_positive": 864
+  }
+}
