@@ -32,8 +32,9 @@ boosting = [
 ]
 dev = [
   "pytest>=7.0",
-  "python-docx>=0.8",  # only needed to rebuild the dataset from the official supplement
-  "pyarrow>=14",       # only needed to read the Hugging Face parquet test set
+  "pytest-cov>=5.0",
+  "python-docx>=0.8",
+  "pyarrow>=14",
 ]
 
 [project.scripts]
@@ -44,3 +45,10 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["src/dna_promoter"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
