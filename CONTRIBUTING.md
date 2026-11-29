@@ -22,6 +22,7 @@ No GPU is needed. The full training run takes about 35 seconds on a 4-core CPU.
 3. Run the checks before opening the PR:
    ```bash
    python -m pytest -q
+   python -m pytest -q --cov=src/dna_promoter --cov-report=term-missing   # coverage report
    python -m dna_promoter train   # only if you changed training, features, or data handling
    ```
 4. Open the PR against `main` using the pull request template. Describe what
