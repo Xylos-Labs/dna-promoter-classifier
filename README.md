@@ -1,4 +1,6 @@
 # dna-promoter-classifier
+[![CI](https://github.com/Xylos-Labs/dna-promoter-classifier/actions/workflows/ci.yml/badge.svg)](https://github.com/Xylos-Labs/dna-promoter-classifier/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/Xylos-Labs/dna-promoter-classifier/branch/main/graph/badge.svg)](https://codecov.io/gh/Xylos-Labs/dna-promoter-classifier)
 
 CPU-only machine-learning classifier that predicts whether an 81 bp *E. coli*
 DNA sequence is a **sigma70 promoter** or a **non-promoter**.
@@ -38,6 +40,8 @@ python -m dna_promoter evaluate --external data/test_sigma70.parquet
 
 # Tests
 python -m pytest -q
+# Tests with a coverage report (also runs in CI; badge at the top of this file)
+python -m pytest -q --cov=src/dna_promoter --cov-report=term-missing
 ```
 
 ## How it works
