@@ -13,8 +13,8 @@ time on `main`, each pushed only after the test suite passes.
 
 ### Repo hygiene and CI
 - [x] CONTRIBUTING.md, code of conduct, security policy, issue/PR templates.
-- [ ] GitHub Actions CI running pytest on every push and pull request.
-- [ ] Code coverage reporting and a coverage badge.
+- [x] GitHub Actions CI running pytest on every push and pull request.
+- [x] Code coverage reporting and a coverage badge.
 - [ ] Ruff lint config, with lint in CI.
 - [ ] Type hints on public functions, with a mypy check in CI.
 
