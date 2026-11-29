@@ -17,5 +17,10 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -e ".[boosting,dev]"
-      - name: Run tests
-        run: python -m pytest -q
+      - name: Run tests with coverage
+        run: python -m pytest -q --cov=src/dna_promoter --cov-report=term-missing --cov-report=xml
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage.xml
+          fail_ci_if_error: false
