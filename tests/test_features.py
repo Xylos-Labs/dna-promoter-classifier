@@ -56,7 +56,11 @@ def test_windowed_features_capture_position():
 
 
 def test_featurize_many_shape():
-    seqs = ["ACGTACGTAC", "TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGA"]
+    seqs = [
+        "ACGTACGTAC",
+        "TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG"
+        "TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGA",
+    ]
     X = featurize_many(seqs)
     assert X.shape == (2, feature_dim())
     assert np.all((X >= 0) & (X <= 1))

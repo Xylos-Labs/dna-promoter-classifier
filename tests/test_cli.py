@@ -15,6 +15,7 @@ import numpy as np
 from dna_promoter import features as feat
 from dna_promoter.models import get_models
 
+
 def _realistic_promoter(seed: int = 123) -> str:
     """One 81 bp promoter: random background, motifs at the training positions."""
     rng = random.Random(seed)
@@ -51,7 +52,7 @@ def test_cli_predict_promoter(tmp_path):
     result = subprocess.run(
         [sys.executable, "-m", "dna_promoter", "predict",
          "--sequence", PROMOTER, "--model", str(model_path)],
-        capture_output=True, text=True, cwd=".",
+        check=False, capture_output=True, text=True, cwd=".",
     )
     assert result.returncode == 0, result.stderr
     out = json.loads(result.stdout)
@@ -66,7 +67,7 @@ def test_cli_predict_rejects_bad_sequence(tmp_path):
     result = subprocess.run(
         [sys.executable, "-m", "dna_promoter", "predict",
          "--sequence", "ACGTNACGT", "--model", str(model_path)],
-        capture_output=True, text=True, cwd=".",
+        check=False, capture_output=True, text=True, cwd=".",
     )
     assert result.returncode == 2
     assert "non-ACGT" in result.stderr
@@ -78,7 +79,7 @@ def test_cli_predict_json_flag(tmp_path):
     result = subprocess.run(
         [sys.executable, "-m", "dna_promoter", "predict",
          "--sequence", PROMOTER, "--model", str(model_path), "--json"],
-        capture_output=True, text=True, cwd=".",
+        check=False, capture_output=True, text=True, cwd=".",
     )
     assert result.returncode == 0, result.stderr
     assert "\n" not in result.stdout.strip()
@@ -95,7 +96,7 @@ def test_cli_predict_default_is_pretty_json(tmp_path):
     result = subprocess.run(
         [sys.executable, "-m", "dna_promoter", "predict",
          "--sequence", PROMOTER, "--model", str(model_path)],
-        capture_output=True, text=True, cwd=".",
+        check=False, capture_output=True, text=True, cwd=".",
     )
     assert result.returncode == 0, result.stderr
     assert "\n" in result.stdout.strip()
