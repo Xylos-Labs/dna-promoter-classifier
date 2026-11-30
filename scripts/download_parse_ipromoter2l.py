@@ -27,7 +27,9 @@ SUPPLEMENT_URL = "http://bliulab.net/iPromoter-2L/static/download/Supp-S1.docx"
 
 # Subsets appear in the supplement in this fixed order (identified by their
 # unique counts, which match Liu et al. 2018, Bioinformatics 34(1):33-40).
-SUBSET_ORDER = ["sigma24", "sigma28", "sigma32", "sigma38", "sigma54", "sigma70", "non_promoter"]
+SUBSET_ORDER = [
+    "sigma24", "sigma28", "sigma32", "sigma38", "sigma54", "sigma70", "non_promoter",
+]
 EXPECTED_COUNTS = {
     "sigma24": 484, "sigma28": 134, "sigma32": 291, "sigma38": 163,
     "sigma54": 94, "sigma70": 1694, "non_promoter": 2860,
@@ -61,7 +63,10 @@ def parse_docx(path: Path) -> list[dict]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default=SUPPLEMENT_URL)
-    parser.add_argument("--docx", default=None, help="Use a local .docx instead of downloading.")
+    parser.add_argument(
+        "--docx", default=None,
+        help="Use a local .docx instead of downloading.",
+    )
     parser.add_argument("--out", default="data/ipromoter2l.csv")
     args = parser.parse_args()
 
@@ -79,7 +84,10 @@ def main() -> int:
     for subset, expected in EXPECTED_COUNTS.items():
         got = counts.get(subset, 0)
         if got != expected:
-            print(f"ERROR: subset {subset}: expected {expected}, got {got}", file=sys.stderr)
+            print(
+                f"ERROR: subset {subset}: expected {expected}, got {got}",
+                file=sys.stderr,
+            )
             return 1
     bad_len = [r for r in records if len(r["sequence"]) != 81]
     if bad_len:
