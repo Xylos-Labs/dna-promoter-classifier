@@ -24,14 +24,19 @@ TEST_FRAC = 0.15
 
 def load_ipromoter2l(path: str) -> pd.DataFrame:
     """Load the parsed iPromoter-2L CSV: columns sequence, label, subset."""
-    df = pd.read_csv(path, dtype={"sequence": str, "label": int, "subset": str})
+    df = pd.read_csv(
+        path, dtype={"sequence": str, "label": int, "subset": str}
+    )
     return df
 
 
 def load_test_sigma70(path: str) -> pd.DataFrame:
     """Load the Hugging Face test_sigma70 parquet: columns sequence, label."""
     df = pd.read_parquet(path)
-    return pd.DataFrame({"sequence": df["segment"].str.upper(), "label": df["y"].astype(int)})
+    return pd.DataFrame({
+        "sequence": df["segment"].str.upper(),
+        "label": df["y"].astype(int),
+    })
 
 
 def overlapping_promoters(primary: pd.DataFrame, external: pd.DataFrame) -> set[str]:
@@ -41,7 +46,9 @@ def overlapping_promoters(primary: pd.DataFrame, external: pd.DataFrame) -> set[
     return primary_pos & external_pos
 
 
-def decontaminate(primary: pd.DataFrame, external: pd.DataFrame) -> tuple[pd.DataFrame, set[str]]:
+def decontaminate(
+    primary: pd.DataFrame, external: pd.DataFrame
+) -> tuple[pd.DataFrame, set[str]]:
     """Drop primary promoters that also appear in the external set.
 
     Returns the filtered frame and the set of removed sequences.

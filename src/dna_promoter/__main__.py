@@ -51,7 +51,8 @@ def cmd_train(args: argparse.Namespace) -> int:
     for name, m in report["test"].items():
         print(
             f"test  {name:13s} acc={m['accuracy']:.4f} roc_auc={m['roc_auc']:.4f} "
-            f"mcc={m['mcc']:.4f} sens={m['sensitivity']:.4f} spec={m['specificity']:.4f}"
+            f"mcc={m['mcc']:.4f} sens={m['sensitivity']:.4f} "
+            f"spec={m['specificity']:.4f}"
         )
     if report["external_test_sigma70_best_model"]:
         e = report["external_test_sigma70_best_model"]
@@ -118,8 +119,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_train = sub.add_parser("train", help="Train all models and save the best.")
     p_train.add_argument("--data", default=str(DEFAULT_DATA))
-    p_train.add_argument("--external", default=str(DEFAULT_EXTERNAL),
-                         help="External test_sigma70 parquet for decontamination + eval.")
+    p_train.add_argument(
+        "--external", default=str(DEFAULT_EXTERNAL),
+        help="External test_sigma70 parquet for decontamination + eval.",
+    )
     p_train.add_argument("--out", default="models")
     p_train.add_argument("--seed", type=int, default=data_mod.RANDOM_SEED)
     p_train.set_defaults(func=cmd_train)

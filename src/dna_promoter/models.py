@@ -28,7 +28,9 @@ def get_models(random_state: int = 42) -> dict:
     models = {
         "logreg": Pipeline([
             ("scaler", StandardScaler()),
-            ("clf", LogisticRegression(max_iter=2000, C=1.0, random_state=random_state)),
+            ("clf", LogisticRegression(
+                max_iter=2000, C=1.0, random_state=random_state
+            )),
         ]),
         "random_forest": RandomForestClassifier(
             n_estimators=300,
@@ -78,7 +80,9 @@ def evaluate(model, X: np.ndarray, y: np.ndarray) -> dict:
         "mcc": float(matthews_corrcoef(y, pred)),
         "sensitivity": float(tp / (tp + fn)) if (tp + fn) else 0.0,
         "specificity": float(tn / (tn + fp)) if (tn + fp) else 0.0,
-        "confusion_matrix": {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)},
-        "n": int(len(y)),
+        "confusion_matrix": {
+            "tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)
+        },
+        "n": len(y),
         "n_positive": int(y.sum()),
     }
