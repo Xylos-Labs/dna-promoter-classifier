@@ -17,6 +17,8 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -e ".[boosting,dev]"
+      - name: Lint
+        run: python -m ruff check src tests scripts
       - name: Run tests with coverage
         run: python -m pytest -q --cov=src/dna_promoter --cov-report=term-missing --cov-report=xml
       - name: Upload coverage to Codecov
