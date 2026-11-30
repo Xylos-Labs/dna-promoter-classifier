@@ -1,4 +1,5 @@
 # dna-promoter-classifier
+
 [![CI](https://github.com/Xylos-Labs/dna-promoter-classifier/actions/workflows/ci.yml/badge.svg)](https://github.com/Xylos-Labs/dna-promoter-classifier/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/Xylos-Labs/dna-promoter-classifier/branch/main/graph/badge.svg)](https://codecov.io/gh/Xylos-Labs/dna-promoter-classifier)
 
@@ -40,6 +41,8 @@ python -m dna_promoter evaluate --external data/test_sigma70.parquet
 
 # Tests
 python -m pytest -q
+# Lint (also runs in CI)
+python -m ruff check src tests scripts
 # Tests with a coverage report (also runs in CI; badge at the top of this file)
 python -m pytest -q --cov=src/dna_promoter --cov-report=term-missing
 ```

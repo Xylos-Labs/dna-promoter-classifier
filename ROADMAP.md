@@ -15,7 +15,7 @@ time on `main`, each pushed only after the test suite passes.
 - [x] CONTRIBUTING.md, code of conduct, security policy, issue/PR templates.
 - [x] GitHub Actions CI running pytest on every push and pull request.
 - [x] Code coverage reporting and a coverage badge.
-- [ ] Ruff lint config, with lint in CI.
+- [x] Ruff lint config, with lint in CI.
 - [ ] Type hints on public functions, with a mypy check in CI.
 
 ### Model quality
