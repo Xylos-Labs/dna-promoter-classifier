@@ -43,6 +43,9 @@ python -m dna_promoter evaluate --external data/test_sigma70.parquet
 python -m pytest -q
 # Lint (also runs in CI)
 python -m ruff check src tests scripts
+# Type check (also runs in CI)
+python -m mypy src scripts
+
 # Tests with a coverage report (also runs in CI; badge at the top of this file)
 python -m pytest -q --cov=src/dna_promoter --cov-report=term-missing
 ```
