@@ -23,6 +23,7 @@ No GPU is needed. The full training run takes about 35 seconds on a 4-core CPU.
    ```bash
    python -m pytest -q
    python -m ruff check src tests scripts   # lint (also runs in CI)
+python -m mypy src scripts   # type check (also runs in CI)
    python -m pytest -q --cov=src/dna_promoter --cov-report=term-missing   # coverage report
    python -m dna_promoter train   # only if you changed training, features, or data handling
    ```
