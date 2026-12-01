@@ -16,6 +16,7 @@ Pipeline:
 import json
 import time
 from pathlib import Path
+from typing import Any
 
 import joblib
 
@@ -33,7 +34,7 @@ def run_training(
     external_parquet: str | Path | None,
     out_dir: str | Path = "models",
     seed: int = data_mod.RANDOM_SEED,
-) -> dict:
+) -> dict[str, Any]:
     """Run the full training pipeline and return the metrics report dict."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -85,7 +86,7 @@ def run_training(
         name: models_mod.evaluate(m, X_test, y_test) for name, m in fitted.items()
     }
 
-    external_results = None
+    external_results: dict[str, Any] | None = None
     if external is not None:
         X_ext = feat.featurize_many(external["sequence"], pssm=pssm)
         external_results = models_mod.evaluate(
