@@ -13,6 +13,8 @@ test_sigma70 promoter. The decontaminated training pool is therefore
 932 sigma70 + 2,860 non-promoter = 3,792 sequences.
 """
 
+from pathlib import Path
+
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
@@ -22,7 +24,7 @@ VAL_FRAC = 0.15
 TEST_FRAC = 0.15
 
 
-def load_ipromoter2l(path: str) -> pd.DataFrame:
+def load_ipromoter2l(path: str | Path) -> pd.DataFrame:
     """Load the parsed iPromoter-2L CSV: columns sequence, label, subset."""
     df = pd.read_csv(
         path, dtype={"sequence": str, "label": int, "subset": str}
@@ -30,7 +32,7 @@ def load_ipromoter2l(path: str) -> pd.DataFrame:
     return df
 
 
-def load_test_sigma70(path: str) -> pd.DataFrame:
+def load_test_sigma70(path: str | Path) -> pd.DataFrame:
     """Load the Hugging Face test_sigma70 parquet: columns sequence, label."""
     df = pd.read_parquet(path)
     return pd.DataFrame({
