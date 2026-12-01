@@ -17,6 +17,8 @@ and is stored inside the saved model artifact so prediction uses the same
 matrix.
 """
 
+from collections.abc import Iterable
+
 import numpy as np
 
 from .sequences import validate_sequence
@@ -33,7 +35,7 @@ class PromoterPSSM:
         self.log_odds_: np.ndarray | None = None  # (length, 4)
         self.length_: int | None = None
 
-    def fit(self, sequences) -> "PromoterPSSM":
+    def fit(self, sequences: Iterable[str]) -> "PromoterPSSM":
         seqs = [validate_sequence(s) for s in sequences]
         lengths = {len(s) for s in seqs}
         if len(lengths) != 1:
@@ -57,7 +59,7 @@ class PromoterPSSM:
         return np.array([self.log_odds_[i, _BASE_INDEX[b]]
                          for i, b in enumerate(validate_sequence(seq))])
 
-    def transform(self, sequences) -> np.ndarray:
+    def transform(self, sequences: Iterable[str]) -> np.ndarray:
         """PSSM features for each sequence (n_sequences x 5).
 
         Features: mean log-odds over the full sequence; mean log-odds in the
