@@ -22,6 +22,7 @@ import re
 import sys
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 SUPPLEMENT_URL = "http://bliulab.net/iPromoter-2L/static/download/Supp-S1.docx"
 
@@ -37,7 +38,7 @@ EXPECTED_COUNTS = {
 SEQ_RE = re.compile(r"^[ACGTacgt ]+$")
 
 
-def parse_docx(path: Path) -> list[dict]:
+def parse_docx(path: Path) -> list[dict[str, Any]]:
     import docx
 
     doc = docx.Document(str(path))
