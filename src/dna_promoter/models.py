@@ -10,6 +10,8 @@ Model selection uses the validation set only; the held-out test set is
 evaluated once, for the selected model and for every model (reported).
 """
 
+from typing import Any
+
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
@@ -23,7 +25,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 
-def get_models(random_state: int = 42) -> dict:
+def get_models(random_state: int = 42) -> dict[str, Any]:
     """Return {name: unfitted sklearn-compatible estimator}."""
     models = {
         "logreg": Pipeline([
@@ -69,7 +71,7 @@ def get_models(random_state: int = 42) -> dict:
     return models
 
 
-def evaluate(model, X: np.ndarray, y: np.ndarray) -> dict:
+def evaluate(model: Any, X: np.ndarray, y: np.ndarray) -> dict[str, Any]:
     """Compute classification metrics for a fitted model on (X, y)."""
     proba = model.predict_proba(X)[:, 1]
     pred = (proba >= 0.5).astype(int)
