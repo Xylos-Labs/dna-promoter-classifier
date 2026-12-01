@@ -1,6 +1,7 @@
 # Pinned runtime versions from the real training run (Python 3.12.3, CPU-only)
 joblib==1.6.0
 lightgbm==4.7.0
+mypy==1.18.2
 numpy==2.5.5
 packaging==26.4
 pandas==3.1.1
