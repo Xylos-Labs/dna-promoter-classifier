@@ -22,10 +22,12 @@ Design notes
   Grand total: 4,416 + 768 + 1 (GC) = 5,185 features.
 """
 
+from collections.abc import Iterable
 from itertools import product
 
 import numpy as np
 
+from .pssm import PromoterPSSM
 from .sequences import gc_content, validate_sequence
 
 DEFAULT_KS = (3, 4, 6)
@@ -48,8 +50,11 @@ def feature_dim(ks: tuple[int, ...] = DEFAULT_KS,
                 windows: tuple[tuple[int, int], ...] = DEFAULT_WINDOWS,
                 pssm_dim: int = 0) -> int:
     """Number of features produced by featurize() for the given settings."""
-    return (sum(4 ** k for k in ks) + len(windows) * 4 ** WINDOW_K
-            + pssm_dim + 1)  # +1 GC
+    kmer_dim = 0
+    for k in ks:
+        # int() because int.__pow__ is typed as returning Any.
+        kmer_dim += int(4 ** k)
+    return kmer_dim + len(windows) * int(4 ** WINDOW_K) + pssm_dim + 1  # +1 GC
 
 
 def kmer_frequencies(sequence: str, k: int) -> np.ndarray:
@@ -68,7 +73,7 @@ def kmer_frequencies(sequence: str, k: int) -> np.ndarray:
 
 def featurize(sequence: str, ks: tuple[int, ...] = DEFAULT_KS,
               windows: tuple[tuple[int, int], ...] = DEFAULT_WINDOWS,
-              pssm=None) -> np.ndarray:
+              pssm: PromoterPSSM | None = None) -> np.ndarray:
     """Feature vector: global k-mers + windowed 4-mers + PSSM + GC content.
 
     `pssm` is an optional fitted PromoterPSSM; when None, no PSSM features
@@ -89,9 +94,10 @@ def featurize(sequence: str, ks: tuple[int, ...] = DEFAULT_KS,
     return np.concatenate(parts)
 
 
-def featurize_many(sequences, ks: tuple[int, ...] = DEFAULT_KS,
+def featurize_many(sequences: Iterable[str],
+                   ks: tuple[int, ...] = DEFAULT_KS,
                    windows: tuple[tuple[int, int], ...] = DEFAULT_WINDOWS,
-                   pssm=None) -> np.ndarray:
+                   pssm: PromoterPSSM | None = None) -> np.ndarray:
     """Feature matrix (n_sequences x feature_dim) for a list of sequences."""
     rows = [featurize(s, ks, windows, pssm) for s in sequences]
     return np.vstack(rows)
