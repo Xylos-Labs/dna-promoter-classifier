@@ -14,7 +14,9 @@ Usage:
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import joblib
 
@@ -22,6 +24,7 @@ from . import data as data_mod
 from . import features as feat
 from . import models as models_mod
 from . import sequences as seq_mod
+from .pssm import PromoterPSSM
 from .train import run_training
 
 DEFAULT_DATA = Path("data") / "ipromoter2l.csv"
@@ -29,12 +32,14 @@ DEFAULT_EXTERNAL = Path("data") / "test_sigma70.parquet"
 DEFAULT_MODEL = Path("models") / "best_model.joblib"
 
 
-def _load_artifact(model_path: Path) -> dict:
-    artifact = joblib.load(model_path)
+def _load_artifact(model_path: Path) -> dict[str, Any]:
+    artifact: dict[str, Any] = joblib.load(model_path)
     return artifact
 
 
-def _model_and_features(artifact: dict):
+def _model_and_features(
+    artifact: dict[str, Any],
+) -> tuple[Any, tuple[int, ...], tuple[tuple[int, int], ...], PromoterPSSM | None]:
     """Return (model, ks, windows, pssm) from a saved artifact.
 
     Older artifacts lack 'windows'/'pssm'; they fall back to the current
@@ -146,9 +151,10 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv=None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    return args.func(args)
+    result: int = args.func(args)
+    return result
 
 
 if __name__ == "__main__":
