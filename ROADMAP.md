@@ -17,6 +17,7 @@ time on `main`, each pushed only after the test suite passes.
 - [x] Code coverage reporting and a coverage badge.
 - [x] Ruff lint config, with lint in CI.
 - [x] Type hints on public functions, with a mypy check in CI.
+- [x] Pre-commit config and editorconfig, with a pre-commit step in CI.
 
 ### Model quality
 - [ ] 5-fold cross-validation reporting alongside the held-out test numbers.
