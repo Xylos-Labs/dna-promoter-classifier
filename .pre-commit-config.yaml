@@ -1,0 +1,44 @@
+# Pre-commit hooks for dna-promoter-classifier.
+#
+# Install once after cloning, then these checks run automatically on every
+# commit:
+#   pip install -e ".[boosting,dev]"   # includes pre-commit
+#   pre-commit install
+# Run the full set by hand with: pre-commit run --all-files
+# CI runs the same set (see .github/workflows/ci.yml).
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      # Two trailing spaces are a real line break in Markdown, so allow them.
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+        exclude: ^(data|models)/
+      - id: end-of-file-fixer
+        exclude: ^(data|models)/
+      - id: check-yaml
+      # The shipped model is 1253 KB, so allow files up to 2 MB; the hook
+      # still catches accidental multi-MB adds.
+      - id: check-added-large-files
+        args: [--maxkb=2048]
+      - id: mixed-line-ending
+        args: [--fix=lf]
+        exclude: ^(data|models)/
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      # Same check as CI (`python -m ruff check src tests scripts`), run on
+      # the files staged for commit.
+      - id: ruff
+  - repo: local
+    hooks:
+      # mypy needs the project's own install (src layout, third-party stubs),
+      # so run the repo's own command instead of the isolated mirrors-mypy
+      # hook. Same command as CI (`python -m mypy src scripts`).
+      - id: mypy-local
+        name: mypy (repo venv)
+        entry: python
+        args: [-m, mypy, src, scripts]
+        language: system
+        pass_filenames: false
+        always_run: true
