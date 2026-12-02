@@ -17,6 +17,8 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -e ".[boosting,dev]"
+      - name: Pre-commit checks
+        run: pre-commit run --all-files
       - name: Lint
         run: python -m ruff check src tests scripts
       - name: Type check
