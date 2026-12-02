@@ -11,6 +11,7 @@ git clone https://github.com/Xylos-Labs/dna-promoter-classifier.git
 cd dna-promoter-classifier
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[boosting,dev]"
+pre-commit install   # runs the lint, type-check and file-hygiene hooks on every commit
 ```
 
 No GPU is needed. The full training run takes about 35 seconds on a 4-core CPU.
@@ -24,10 +25,11 @@ No GPU is needed. The full training run takes about 35 seconds on a 4-core CPU.
    python -m pytest -q
    python -m ruff check src tests scripts   # lint (also runs in CI)
    python -m mypy src scripts   # type check (also runs in CI)
+   pre-commit run --all-files   # same hooks CI runs, including ruff + mypy
    python -m pytest -q --cov=src/dna_promoter --cov-report=term-missing   # coverage report
    python -m dna_promoter train   # only if you changed training, features, or data handling
    ```
-   4. Open the PR against `main` using the pull request template. Describe what
+4. Open the PR against `main` using the pull request template. Describe what
    changed, why, and the measured results (see below).
 
 ## Rules for results
