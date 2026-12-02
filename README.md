@@ -45,7 +45,8 @@ python -m pytest -q
 python -m ruff check src tests scripts
 # Type check (also runs in CI)
 python -m mypy src scripts
-
+# Pre-commit checks (also runs in CI); install once with `pre-commit install`
+pre-commit run --all-files
 # Tests with a coverage report (also runs in CI; badge at the top of this file)
 python -m pytest -q --cov=src/dna_promoter --cov-report=term-missing
 ```
