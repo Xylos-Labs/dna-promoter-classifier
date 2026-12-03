@@ -20,7 +20,7 @@ time on `main`, each pushed only after the test suite passes.
 - [x] Pre-commit config and editorconfig, with a pre-commit step in CI.
 
 ### Model quality
-- [ ] 5-fold cross-validation reporting alongside the held-out test numbers.
+- [x] 5-fold cross-validation reporting alongside the held-out test numbers.
 - [ ] Small LightGBM hyperparameter grid search, with results recorded.
 - [ ] Promoter geometry features (-35/-10 element scores, spacer features).
 - [ ] Larger PSSM training set (RegulonDB-derived, if openly available).
