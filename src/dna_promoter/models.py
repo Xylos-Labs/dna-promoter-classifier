@@ -13,6 +13,7 @@ evaluated once, for the selected model and for every model (reported).
 from typing import Any
 
 import numpy as np
+from sklearn.base import clone
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -21,6 +22,7 @@ from sklearn.metrics import (
     matthews_corrcoef,
     roc_auc_score,
 )
+from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -69,6 +71,48 @@ def get_models(random_state: int = 42) -> dict[str, Any]:
     except ImportError:
         pass
     return models
+
+
+def cross_validate(
+    models: dict[str, Any],
+    X: np.ndarray,
+    y: np.ndarray,
+    n_splits: int = 5,
+    seed: int = 42,
+) -> dict[str, dict[str, Any]]:
+    """Stratified k-fold cross-validation for each model.
+
+    Each fold fits a fresh clone on the training folds and evaluates it
+    with :func:`evaluate` on the held-out fold. Returns, per model, the
+    mean and standard deviation (population std, ddof=0) of accuracy,
+    ROC-AUC and MCC across folds, plus ``n_splits`` and ``n``.
+
+    Callers must pass data that excludes any held-out evaluation set:
+    cross-validation is a property of the training data, not of the test
+    set, so it is reported alongside the held-out numbers, never instead
+    of them.
+    """
+    if n_splits < 2:
+        raise ValueError("n_splits must be at least 2")
+    cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    results: dict[str, dict[str, Any]] = {}
+    for name, model in models.items():
+        fold_metrics = []
+        for train_idx, val_idx in cv.split(X, y):
+            fold_model = clone(model)
+            fold_model.fit(X[train_idx], y[train_idx])
+            fold_metrics.append(evaluate(fold_model, X[val_idx], y[val_idx]))
+        results[name] = {
+            "n_splits": n_splits,
+            "n": len(y),
+            "accuracy_mean": float(np.mean([m["accuracy"] for m in fold_metrics])),
+            "accuracy_std": float(np.std([m["accuracy"] for m in fold_metrics])),
+            "roc_auc_mean": float(np.mean([m["roc_auc"] for m in fold_metrics])),
+            "roc_auc_std": float(np.std([m["roc_auc"] for m in fold_metrics])),
+            "mcc_mean": float(np.mean([m["mcc"] for m in fold_metrics])),
+            "mcc_std": float(np.std([m["mcc"] for m in fold_metrics])),
+        }
+    return results
 
 
 def evaluate(model: Any, X: np.ndarray, y: np.ndarray) -> dict[str, Any]:
