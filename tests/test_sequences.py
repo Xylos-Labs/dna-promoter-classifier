@@ -40,20 +40,3 @@ def test_has_motif():
     assert has_motif(seq, "TTGACA")
     assert has_motif(seq, "TATAAT")
     assert not has_motif(seq, "GGGGGG")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
