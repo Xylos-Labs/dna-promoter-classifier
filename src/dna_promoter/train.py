@@ -10,7 +10,9 @@ Pipeline:
      MCC as tie-break). The test set is touched only for final reporting.
   6. Evaluate the selected model (and every model, for the report) on the
      held-out test set and on the external test_sigma70 set.
-  7. Save the best model (joblib) and metrics (JSON).
+  7. Run stratified 5-fold cross-validation on the TRAINING split only and
+     report mean +/- std per model, alongside the held-out test numbers.
+  8. Save the best model (joblib) and metrics (JSON).
 """
 
 import json
@@ -86,6 +88,14 @@ def run_training(
         name: models_mod.evaluate(m, X_test, y_test) for name, m in fitted.items()
     }
 
+    # 5-fold CV on the TRAINING split only (n=2654): the validation and
+    # test sets stay untouched, so the CV numbers are a property of the
+    # training data and are reported alongside the held-out test numbers,
+    # never instead of them.
+    t_cv0 = time.perf_counter()
+    cv_results = models_mod.cross_validate(models, X_train, y_train, seed=seed)
+    cv_seconds = round(time.perf_counter() - t_cv0, 2)
+
     external_results: dict[str, Any] | None = None
     if external is not None:
         X_ext = feat.featurize_many(external["sequence"], pssm=pssm)
@@ -129,12 +139,15 @@ def run_training(
             "dim": feat.feature_dim(pssm_dim=pssm.n_features),
         },
         "fit_seconds": fit_seconds,
+        "cv_seconds": cv_seconds,
         "total_seconds": total_seconds,
         "validation": val_results,
+        "cross_validation": cv_results,
         "test": test_results,
         "best_model": best_name,
         "external_test_sigma70_best_model": external_results,
     }
     with open(out_dir / "metrics.json", "w") as f:
         json.dump(report, f, indent=2)
+        f.write("\n")
     return report
