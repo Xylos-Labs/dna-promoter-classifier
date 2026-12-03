@@ -59,6 +59,13 @@ def cmd_train(args: argparse.Namespace) -> int:
             f"mcc={m['mcc']:.4f} sens={m['sensitivity']:.4f} "
             f"spec={m['specificity']:.4f}"
         )
+    for name, m in report["cross_validation"].items():
+        print(
+            f"cv5   {name:13s} acc={m['accuracy_mean']:.4f}±{m['accuracy_std']:.4f} "
+            f"roc_auc={m['roc_auc_mean']:.4f}±{m['roc_auc_std']:.4f} "
+            f"mcc={m['mcc_mean']:.4f}±{m['mcc_std']:.4f} "
+            f"(train split, n={m['n']})"
+        )
     if report["external_test_sigma70_best_model"]:
         e = report["external_test_sigma70_best_model"]
         print(
