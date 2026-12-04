@@ -8,7 +8,8 @@ DNA sequence is a **sigma70 promoter** or a **non-promoter**.
 
 Built by [Xylos Labs](https://github.com/Xylos-Labs) as an open-source,
 reproducible ML project: no GPU needed — the full training run (all 4
-models plus 5-fold cross-validation) takes ~100 seconds on a 4-core CPU.
+models plus 5-fold cross-validation and a small LightGBM grid search)
+takes ~230 seconds on a 4-core CPU.
 
 ## Results (held-out test set, n = 569)
 
@@ -17,7 +18,7 @@ models plus 5-fold cross-validation) takes ~100 seconds on a 4-core CPU.
 | Logistic Regression | 0.879 | 0.929 | 0.668 | 0.729 | 0.928 |
 | Random Forest | 0.886 | 0.945 | 0.674 | 0.607 | 0.977 |
 | XGBoost | 0.914 | 0.949 | 0.760 | 0.757 | 0.965 |
-| **LightGBM (shipped)** | **0.907** | **0.957** | **0.741** | 0.750 | 0.958 |
+| **LightGBM (shipped, tuned: 63 leaves)** | **0.912** | **0.955** | **0.755** | 0.743 | 0.967 |
 
 Full metrics, 5-fold cross-validation numbers, per-version ablations and
 the independent-set evaluation are in [RESULTS.md](RESULTS.md).
@@ -32,7 +33,7 @@ pip install -e ".[boosting,dev]"
 python -m dna_promoter train
 
 # Predict one sequence (81 bp, A/C/G/T only)
-python -m dna_promoter predict --sequence AATTGACCGCTATCCTGTAGTGATGTTGCCAGAGTTACGCGCGCGTAAAGTAAGGTAA
+python -m dna_promoter predict --sequence AATTGACCGCTATCCTGTAGTGATGTTGCCAGAGTTACGCGCGCGTAAAGTAAGGTAAATAACTGAGTGGTTATTTTAGGG
 # {"promoter_probability": 0.8603, "label": "promoter", "model": "lightgbm"}
 
 # Re-evaluate the saved model
@@ -41,16 +42,12 @@ python -m dna_promoter evaluate --external data/test_sigma70.parquet
 
 # Tests
 python -m pytest -q
-
 # Lint (also runs in CI)
 python -m ruff check src tests scripts
-
 # Type check (also runs in CI)
 python -m mypy src scripts
-
 # Pre-commit checks (also runs in CI); install once with `pre-commit install`
 pre-commit run --all-files
-
 # Tests with a coverage report (also runs in CI; badge at the top of this file)
 python -m pytest -q --cov=src/dna_promoter --cov-report=term-missing
 ```
@@ -67,16 +64,15 @@ stratified 70/15/15 (train/val/test, seed 42). See
 [DATA_SOURCES.md](DATA_SOURCES.md).
 
 **Features (5,190 total).**
-
 - Global k-mer frequencies, k = 3, 4, 6 (4,416 features). k = 6 captures the
   canonical -35 (`TTGACA`) and -10 (`TATAAT`) hexamers.
-- Windowed 4-mer frequencies: three 27 bp windows (-60..-34, -33..-7,
-  -6..+20), 768 features.
+- Windowed 4-mer frequencies in three 27 bp windows (768 features) — the
+  positional signal that separates promoters from composition-matched
+  negatives.
+- A position-specific scoring matrix (PSSM, 5 features) fitted on training
+  promoters only: mean log-odds over the full sequence, in the -35 and -10
+  windows, best 6-mer window, and the TSS/downstream window.
 - GC content (1 feature).
-- Promoter PSSM: 5 features (max log-odds score, mean top-3 score, position
-  of best window, count of windows above threshold, score entropy). The PSSM
-  is fitted on training promoters only and stored inside the saved model, so
-  prediction needs no extra files.
 
 **Models.** Logistic Regression, Random Forest (300 trees), XGBoost and
 LightGBM (300 rounds each). Model selection uses the validation set only
@@ -84,28 +80,21 @@ LightGBM (300 rounds each). Model selection uses the validation set only
 5-fold cross-validation on the training split is reported alongside the
 held-out test numbers in `models/metrics.json` (`cross_validation`).
 
-**Honest numbers.** On the held-out test set the shipped LightGBM model
-scores ROC-AUC 0.957. On the independent `test_sigma70` set (1,864
-sequences, composition-matched negatives) it scores ROC-AUC 0.681 — the
-negatives there are deliberately hard and do not occur in a genome scan.
-See [RESULTS.md](RESULTS.md) for the full story, including why the gap
-is expected and what the model is (and isn't) for.
-
-## Layout
+## Project layout
 
 ```
-data/               iPromoter-2L CSV + test_sigma70 parquet (see DATA_SOURCES.md)
-models/             best_model.joblib (LightGBM + PSSM) + metrics.json
-scripts/            one-off analysis scripts (not part of the package)
-src/dna_promoter/   package: data, sequences, features, pssm, models, train, CLI
+src/dna_promoter/   package: sequences, features, pssm, data, models, train, CLI
 tests/              pytest: features, validation, PSSM, smoke training, CLI, cross-validation
+scripts/            rebuild data/ipromoter2l.csv from the official supplement
+data/               ipromoter2l.csv, test_sigma70.parquet (see data/README.md)
+models/             best_model.joblib (LightGBM + PSSM), metrics.json
+RESULTS.md          real measured results, including ablations
+DATA_SOURCES.md     dataset provenance, URLs, licences
 ```
 
-## Contributing
+## Licence
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports and pull requests are
-welcome; please include a failing test where relevant.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+Code: MIT (see [LICENSE](LICENSE)). Data files carry their own licences —
+see [DATA_SOURCES.md](DATA_SOURCES.md) and [data/README.md](data/README.md).
+If you use this work, please cite Liu et al. 2018 (iPromoter-2L) and
+Ligeti et al. 2024 (ProkBERT / bacterial_promoters).
