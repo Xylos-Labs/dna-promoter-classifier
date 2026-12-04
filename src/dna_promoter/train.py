@@ -77,6 +77,36 @@ def run_training(
         fitted[name] = model
         val_results[name] = models_mod.evaluate(model, X_val, y_val)
 
+    # Day 7: small LightGBM grid search, selected on the validation set
+    # only. If the best config beats the shipped baseline on validation
+    # (ROC-AUC, MCC tie-break), it replaces the baseline LightGBM for
+    # test evaluation and model selection; otherwise the baseline stays.
+    grid_search: dict[str, Any] | None = None
+    grid_search_seconds = 0.0
+    if "lightgbm" in models:
+        t_gs0 = time.perf_counter()
+        grid_search = models_mod.grid_search_lightgbm(
+            X_train, y_train, X_val, y_val, seed=seed
+        )
+        grid_search_seconds = round(time.perf_counter() - t_gs0, 2)
+        if grid_search is not None:
+            best_cfg = grid_search["best"]
+            baseline_val = val_results["lightgbm"]
+            best_val = best_cfg["validation"]
+            if (best_val["roc_auc"], best_val["mcc"]) > (
+                baseline_val["roc_auc"],
+                baseline_val["mcc"],
+            ):
+                tuned = models_mod.make_lightgbm(
+                    best_cfg["params"], random_state=seed
+                )
+                tuned.fit(X_train, y_train)
+                fitted["lightgbm"] = tuned
+                val_results["lightgbm"] = best_val
+                grid_search["adopted"] = True
+            else:
+                grid_search["adopted"] = False
+
     # Model selection on the validation set only: best ROC-AUC, MCC tie-break.
     best_name = max(
         val_results,
@@ -140,6 +170,8 @@ def run_training(
         },
         "fit_seconds": fit_seconds,
         "cv_seconds": cv_seconds,
+        "grid_search_seconds": grid_search_seconds,
+        "hyperparameter_search": grid_search,
         "total_seconds": total_seconds,
         "validation": val_results,
         "cross_validation": cv_results,

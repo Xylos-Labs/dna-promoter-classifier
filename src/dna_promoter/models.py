@@ -27,6 +27,76 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 
+def make_lightgbm(params: dict[str, Any] | None = None, random_state: int = 42) -> Any:
+    """Build an LGBMClassifier from ``params`` (defaults = shipped baseline).
+
+    Raises ImportError when lightgbm is not installed.
+    """
+    from lightgbm import LGBMClassifier
+
+    merged = dict(LIGHTGBM_DEFAULT_PARAMS)
+    if params:
+        merged.update(params)
+    return LGBMClassifier(
+        n_jobs=2, verbose=-1, random_state=random_state, **merged
+    )
+
+
+# Default LightGBM hyperparameters (the baseline shipped since v0.1.0) and
+# the small grid searched on Day 7. The grid always contains the baseline
+# config, so the search can only match or beat it on the validation set.
+LIGHTGBM_DEFAULT_PARAMS: dict[str, Any] = {
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "min_child_samples": 20,
+}
+
+LIGHTGBM_GRID: list[dict[str, Any]] = [
+    {"num_leaves": leaves, "learning_rate": lr, "min_child_samples": mcs}
+    for leaves in (15, 31, 63)
+    for lr in (0.03, 0.05)
+    for mcs in (20, 40)
+]
+
+
+def grid_search_lightgbm(
+    X_train: np.ndarray,
+    y_train: np.ndarray,
+    X_val: np.ndarray,
+    y_val: np.ndarray,
+    grid: list[dict[str, Any]] | None = None,
+    seed: int = 42,
+) -> dict[str, Any] | None:
+    """Small grid search over LightGBM hyperparameters.
+
+    Each config is fitted on the training split and scored on the
+    validation split only (ROC-AUC, MCC tie-break); the test set is never
+    touched here. Returns ``{"results": [...], "best": {...}}`` where each
+    result is ``{"params": {...}, "validation": {...}}``, or ``None`` when
+    lightgbm is not installed.
+    """
+    if grid is None:
+        grid = LIGHTGBM_GRID
+    if not grid:
+        raise ValueError("grid must contain at least one config")
+    try:
+        results = []
+        for params in grid:
+            model = make_lightgbm(params, random_state=seed)
+            model.fit(X_train, y_train)
+            results.append(
+                {"params": dict(params), "validation": evaluate(model, X_val, y_val)}
+            )
+    except ImportError:
+        return None
+    best = max(
+        results,
+        key=lambda r: (r["validation"]["roc_auc"], r["validation"]["mcc"]),
+    )
+    return {"results": results, "best": best}
+
+
 def get_models(random_state: int = 42) -> dict[str, Any]:
     """Return {name: unfitted sklearn-compatible estimator}."""
     models = {
@@ -58,16 +128,7 @@ def get_models(random_state: int = 42) -> dict[str, Any]:
     except ImportError:
         pass
     try:
-        from lightgbm import LGBMClassifier
-
-        models["lightgbm"] = LGBMClassifier(
-            n_estimators=300,
-            learning_rate=0.05,
-            num_leaves=31,
-            n_jobs=2,
-            verbose=-1,
-            random_state=random_state,
-        )
+        models["lightgbm"] = make_lightgbm(random_state=random_state)
     except ImportError:
         pass
     return models

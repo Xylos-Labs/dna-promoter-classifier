@@ -66,6 +66,17 @@ def cmd_train(args: argparse.Namespace) -> int:
             f"mcc={m['mcc_mean']:.4f}±{m['mcc_std']:.4f} "
             f"(train split, n={m['n']})"
         )
+    gs = report.get("hyperparameter_search")
+    if gs:
+        b = gs["best"]
+        print(
+            f"grid search lightgbm: best num_leaves={b['params']['num_leaves']} "
+            f"lr={b['params']['learning_rate']} "
+            f"min_child_samples={b['params']['min_child_samples']} "
+            f"val roc_auc={b['validation']['roc_auc']:.4f} "
+            f"mcc={b['validation']['mcc']:.4f} "
+            f"(adopted={gs['adopted']}, {report['grid_search_seconds']}s)"
+        )
     if report["external_test_sigma70_best_model"]:
         e = report["external_test_sigma70_best_model"]
         print(
