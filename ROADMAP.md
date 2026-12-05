@@ -22,7 +22,7 @@ time on `main`, each pushed only after the test suite passes.
 ### Model quality
 - [x] 5-fold cross-validation reporting alongside the held-out test numbers.
 - [x] Small LightGBM hyperparameter grid search, with results recorded.
-- [ ] Promoter geometry features (-35/-10 element scores, spacer features).
+- [x] Promoter geometry features (-35/-10 element scores, spacer features).
 - [ ] Larger PSSM training set (RegulonDB-derived, if openly available).
 - [ ] Probability calibration and a reliability check.
 - [ ] Stacking ensemble (LightGBM + XGBoost + Random Forest), with comparison.
