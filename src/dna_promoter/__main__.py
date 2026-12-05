@@ -39,15 +39,17 @@ def _load_artifact(model_path: Path) -> dict[str, Any]:
 
 def _model_and_features(
     artifact: dict[str, Any],
-) -> tuple[Any, tuple[int, ...], tuple[tuple[int, int], ...], PromoterPSSM | None]:
-    """Return (model, ks, windows, pssm) from a saved artifact.
+) -> tuple[Any, tuple[int, ...], tuple[tuple[int, int], ...], PromoterPSSM | None,
+           bool]:
+    """Return (model, ks, windows, pssm, geometry) from a saved artifact.
 
-    Older artifacts lack 'windows'/'pssm'; they fall back to the current
-    defaults (no PSSM), so they stay usable.
+    Older artifacts lack 'windows'/'pssm'/'geometry'; they fall back to the
+    current defaults (no PSSM, no geometry), so they stay usable.
     """
     ks = tuple(artifact["ks"])
     windows = tuple(tuple(w) for w in artifact.get("windows", feat.DEFAULT_WINDOWS))
-    return artifact["model"], ks, windows, artifact.get("pssm")
+    return (artifact["model"], ks, windows, artifact.get("pssm"),
+            bool(artifact.get("geometry", False)))
 
 
 def cmd_train(args: argparse.Namespace) -> int:
@@ -90,10 +92,10 @@ def cmd_train(args: argparse.Namespace) -> int:
 
 def cmd_evaluate(args: argparse.Namespace) -> int:
     artifact = _load_artifact(Path(args.model))
-    model, ks, windows, pssm = _model_and_features(artifact)
+    model, ks, windows, pssm, geometry = _model_and_features(artifact)
     if args.external:
         df = data_mod.load_test_sigma70(args.external)
-        X = feat.featurize_many(df["sequence"], ks, windows, pssm)
+        X = feat.featurize_many(df["sequence"], ks, windows, pssm, geometry)
         res = models_mod.evaluate(model, X, df["label"].to_numpy())
         print(json.dumps({"external_test_sigma70": res}, indent=2))
         return 0
@@ -102,7 +104,7 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
         ext = data_mod.load_test_sigma70(args.external_for_decontam)
         df, _ = data_mod.decontaminate(df, ext)
     _, _, test_df = data_mod.stratified_split(df, seed=artifact.get("random_seed", 42))
-    X = feat.featurize_many(test_df["sequence"], ks, windows, pssm)
+    X = feat.featurize_many(test_df["sequence"], ks, windows, pssm, geometry)
     res = models_mod.evaluate(model, X, test_df["label"].to_numpy())
     print(json.dumps({"held_out_test": res}, indent=2))
     return 0
@@ -110,13 +112,13 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
 
 def cmd_predict(args: argparse.Namespace) -> int:
     artifact = _load_artifact(Path(args.model))
-    model, ks, windows, pssm = _model_and_features(artifact)
+    model, ks, windows, pssm, geometry = _model_and_features(artifact)
     try:
         seq = seq_mod.validate_sequence(args.sequence)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    X = feat.featurize(seq, ks, windows, pssm).reshape(1, -1)
+    X = feat.featurize(seq, ks, windows, pssm, geometry).reshape(1, -1)
     proba = float(model.predict_proba(X)[0, 1])
     label = "promoter" if proba >= 0.5 else "non-promoter"
     result = {
