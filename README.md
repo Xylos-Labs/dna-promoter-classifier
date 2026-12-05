@@ -9,16 +9,16 @@ DNA sequence is a **sigma70 promoter** or a **non-promoter**.
 Built by [Xylos Labs](https://github.com/Xylos-Labs) as an open-source,
 reproducible ML project: no GPU needed — the full training run (all 4
 models plus 5-fold cross-validation and a small LightGBM grid search)
-takes ~230 seconds on a 4-core CPU.
+takes ~320 seconds on a 4-core CPU.
 
 ## Results (held-out test set, n = 569)
 
 | Model | Accuracy | ROC-AUC | MCC | Sensitivity | Specificity |
 |---|---|---|---|---|---|
-| Logistic Regression | 0.879 | 0.929 | 0.668 | 0.729 | 0.928 |
-| Random Forest | 0.886 | 0.945 | 0.674 | 0.607 | 0.977 |
-| XGBoost | 0.914 | 0.949 | 0.760 | 0.757 | 0.965 |
-| **LightGBM (shipped, tuned: 63 leaves)** | **0.912** | **0.955** | **0.755** | 0.743 | 0.967 |
+| Logistic Regression | 0.877 | 0.934 | 0.686 | 0.821 | 0.895 |
+| Random Forest | 0.902 | 0.951 | 0.722 | 0.664 | 0.979 |
+| XGBoost | 0.928 | 0.965 | 0.801 | 0.807 | 0.967 |
+| **LightGBM (shipped, tuned: 63 leaves, lr 0.03)** | **0.923** | **0.962** | **0.786** | 0.793 | 0.965 |
 
 Full metrics, 5-fold cross-validation numbers, per-version ablations and
 the independent-set evaluation are in [RESULTS.md](RESULTS.md).
@@ -63,7 +63,7 @@ external check. Final pool: 932 promoters + 2,860 non-promoters, split
 stratified 70/15/15 (train/val/test, seed 42). See
 [DATA_SOURCES.md](DATA_SOURCES.md).
 
-**Features (5,190 total).**
+**Features (5,196 total).**
 - Global k-mer frequencies, k = 3, 4, 6 (4,416 features). k = 6 captures the
   canonical -35 (`TTGACA`) and -10 (`TATAAT`) hexamers.
 - Windowed 4-mer frequencies in three 27 bp windows (768 features) — the
@@ -72,6 +72,9 @@ stratified 70/15/15 (train/val/test, seed 42). See
 - A position-specific scoring matrix (PSSM, 5 features) fitted on training
   promoters only: mean log-odds over the full sequence, in the -35 and -10
   windows, best 6-mer window, and the TSS/downstream window.
+- Promoter geometry features (6 features): best -35/-10 hexamer match
+  scores, their positions within the -35/-10 windows, and the spacer
+  between them (length and closeness to the optimal 17 bp).
 - GC content (1 feature).
 
 **Models.** Logistic Regression, Random Forest (300 trees), XGBoost and
@@ -83,8 +86,8 @@ held-out test numbers in `models/metrics.json` (`cross_validation`).
 ## Project layout
 
 ```
-src/dna_promoter/   package: sequences, features, pssm, data, models, train, CLI
-tests/              pytest: features, validation, PSSM, smoke training, CLI, cross-validation
+src/dna_promoter/   package: sequences, features, pssm, geometry, data, models, train, CLI
+tests/              pytest: features, validation, PSSM, geometry, smoke training, CLI, cross-validation
 scripts/            rebuild data/ipromoter2l.csv from the official supplement
 data/               ipromoter2l.csv, test_sigma70.parquet (see data/README.md)
 models/             best_model.joblib (LightGBM + PSSM), metrics.json
