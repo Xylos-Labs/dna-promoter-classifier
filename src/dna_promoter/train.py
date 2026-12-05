@@ -5,7 +5,8 @@ Pipeline:
   2. Decontaminate against the external test_sigma70 set (drop the 762
      overlapping sigma70 promoters) so the external set stays a fair check.
   3. Stratified 70/15/15 train/val/test split, fixed seed 42.
-  4. Featurise with k-mer frequencies (k=3,4,6) + GC content.
+  4. Featurise with k-mer frequencies (k=3,4,6) + windowed 4-mers + PSSM
+     + promoter geometry features + GC content.
   5. Fit every model; select the best on the VALIDATION set (ROC-AUC,
      MCC as tie-break). The test set is touched only for final reporting.
   6. Evaluate the selected model (and every model, for the report) on the
@@ -25,6 +26,7 @@ import joblib
 from . import data as data_mod
 from . import features as feat
 from . import models as models_mod
+from .geometry import N_GEOMETRY_FEATURES
 from .pssm import PromoterPSSM
 
 DEFAULT_MODEL_PATH = Path("models") / "best_model.joblib"
@@ -59,9 +61,9 @@ def run_training(
     pssm = PromoterPSSM().fit(train_df.loc[train_df["label"] == 1, "sequence"])
     n_pssm_fit = int((train_df["label"] == 1).sum())
 
-    X_train = feat.featurize_many(train_df["sequence"], pssm=pssm)
-    X_val = feat.featurize_many(val_df["sequence"], pssm=pssm)
-    X_test = feat.featurize_many(test_df["sequence"], pssm=pssm)
+    X_train = feat.featurize_many(train_df["sequence"], pssm=pssm, geometry=True)
+    X_val = feat.featurize_many(val_df["sequence"], pssm=pssm, geometry=True)
+    X_test = feat.featurize_many(test_df["sequence"], pssm=pssm, geometry=True)
     y_train = train_df["label"].to_numpy()
     y_val = val_df["label"].to_numpy()
     y_test = test_df["label"].to_numpy()
@@ -128,7 +130,7 @@ def run_training(
 
     external_results: dict[str, Any] | None = None
     if external is not None:
-        X_ext = feat.featurize_many(external["sequence"], pssm=pssm)
+        X_ext = feat.featurize_many(external["sequence"], pssm=pssm, geometry=True)
         external_results = models_mod.evaluate(
             best_model, X_ext, external["label"].to_numpy()
         )
@@ -142,7 +144,10 @@ def run_training(
             "ks": feat.DEFAULT_KS,
             "windows": [list(w) for w in feat.DEFAULT_WINDOWS],
             "pssm": pssm,
-            "feature_dim": feat.feature_dim(pssm_dim=pssm.n_features),
+            "geometry": True,
+            "feature_dim": feat.feature_dim(
+                pssm_dim=pssm.n_features, geometry_dim=N_GEOMETRY_FEATURES
+            ),
             "random_seed": seed,
         },
         out_dir / "best_model.joblib",
@@ -166,7 +171,10 @@ def run_training(
             "window_k": feat.WINDOW_K,
             "pssm_features": pssm.n_features,
             "pssm_fit_on_n_train_promoters": n_pssm_fit,
-            "dim": feat.feature_dim(pssm_dim=pssm.n_features),
+            "geometry_features": N_GEOMETRY_FEATURES,
+            "dim": feat.feature_dim(
+                pssm_dim=pssm.n_features, geometry_dim=N_GEOMETRY_FEATURES
+            ),
         },
         "fit_seconds": fit_seconds,
         "cv_seconds": cv_seconds,
