@@ -20,6 +20,10 @@ Design notes
   model positional information: -35-like k-mers belong in the upstream
   window, -10-like k-mers in the middle window.
   Grand total: 4,416 + 768 + 1 (GC) = 5,185 features.
+* Geometry features (6, opt-in via geometry=True): best -35/-10 hexamer
+  match scores, their positions, and the spacer between them; see
+  geometry.py. With a fitted PSSM and geometry, the total is
+  4,416 + 768 + 5 + 6 + 1 = 5,196 features.
 """
 
 from collections.abc import Iterable
@@ -27,6 +31,7 @@ from itertools import product
 
 import numpy as np
 
+from .geometry import geometry_features
 from .pssm import PromoterPSSM
 from .sequences import gc_content, validate_sequence
 
@@ -48,13 +53,14 @@ def kmer_vocab(k: int) -> list[str]:
 
 def feature_dim(ks: tuple[int, ...] = DEFAULT_KS,
                 windows: tuple[tuple[int, int], ...] = DEFAULT_WINDOWS,
-                pssm_dim: int = 0) -> int:
+                pssm_dim: int = 0, geometry_dim: int = 0) -> int:
     """Number of features produced by featurize() for the given settings."""
     kmer_dim = 0
     for k in ks:
         # int() because int.__pow__ is typed as returning Any.
         kmer_dim += int(4 ** k)
-    return kmer_dim + len(windows) * int(4 ** WINDOW_K) + pssm_dim + 1  # +1 GC
+    return (kmer_dim + len(windows) * int(4 ** WINDOW_K)
+            + pssm_dim + geometry_dim + 1)  # +1 GC
 
 
 def kmer_frequencies(sequence: str, k: int) -> np.ndarray:
@@ -73,11 +79,13 @@ def kmer_frequencies(sequence: str, k: int) -> np.ndarray:
 
 def featurize(sequence: str, ks: tuple[int, ...] = DEFAULT_KS,
               windows: tuple[tuple[int, int], ...] = DEFAULT_WINDOWS,
-              pssm: PromoterPSSM | None = None) -> np.ndarray:
-    """Feature vector: global k-mers + windowed 4-mers + PSSM + GC content.
+              pssm: PromoterPSSM | None = None,
+              geometry: bool = False) -> np.ndarray:
+    """Feature vector: global k-mers + windowed 4-mers + PSSM + geometry + GC.
 
     `pssm` is an optional fitted PromoterPSSM; when None, no PSSM features
-    are appended (the vector is then 5 features shorter).
+    are appended (the vector is then 5 features shorter). `geometry`
+    appends the 6 promoter-geometry features from geometry.py.
     """
     parts = [kmer_frequencies(sequence, k) for k in ks]
     seq = validate_sequence(sequence)
@@ -90,6 +98,8 @@ def featurize(sequence: str, ks: tuple[int, ...] = DEFAULT_KS,
             parts.append(np.zeros(4 ** WINDOW_K, dtype=np.float64))
     if pssm is not None:
         parts.append(pssm.transform([seq])[0])
+    if geometry:
+        parts.append(geometry_features(seq))
     parts.append(np.array([gc_content(sequence)], dtype=np.float64))
     return np.concatenate(parts)
 
@@ -97,7 +107,8 @@ def featurize(sequence: str, ks: tuple[int, ...] = DEFAULT_KS,
 def featurize_many(sequences: Iterable[str],
                    ks: tuple[int, ...] = DEFAULT_KS,
                    windows: tuple[tuple[int, int], ...] = DEFAULT_WINDOWS,
-                   pssm: PromoterPSSM | None = None) -> np.ndarray:
+                   pssm: PromoterPSSM | None = None,
+                   geometry: bool = False) -> np.ndarray:
     """Feature matrix (n_sequences x feature_dim) for a list of sequences."""
-    rows = [featurize(s, ks, windows, pssm) for s in sequences]
+    rows = [featurize(s, ks, windows, pssm, geometry) for s in sequences]
     return np.vstack(rows)
